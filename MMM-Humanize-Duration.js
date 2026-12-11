@@ -93,8 +93,75 @@ Module.register("MMM-Humanize-Duration", {
 		if (!this.hasValidDate) {
 			return "";
 		}
-		var diff = Date.now() - this.parseDate(this.config.date).getTime();
-		return humanizeDuration(diff, this.config.options);
+		const date = this.parseDate(this.config.date);
+		const now = new Date();
+		let options = this.config.options;
+		if (options.round) {
+			// Count like a birthday: whole units, never rounded up
+			options = Object.assign({}, options, { round: false, maxDecimalPoints: 0 });
+		}
+		const units = options.units || this.defaults.options.units;
+		// Without months (or with custom unit lengths) a plain millisecond diff is already exact
+		if (!units.includes("mo") || options.unitMeasures) {
+			return humanizeDuration(now - date, options);
+		}
+		// Count real calendar years / months / days (like counting a birthday), then encode
+		// them with unit lengths that HumanizeDuration splits back into exactly those numbers
+		const [from, to] = date <= now ? [date, now] : [now, date];
+		const diff = this.calendarDiff(from, to);
+		let months = diff.months;
+		let years = 0;
+		if (units.includes("y")) {
+			years = Math.floor(months / 12);
+			months %= 12;
+		}
+		const day = 24 * 60 * 60 * 1000;
+		const unitMeasures = {
+			y: 13 * 32 * day,
+			mo: 32 * day,
+			w: 7 * day,
+			d: day,
+			h: 60 * 60 * 1000,
+			m: 60 * 1000,
+			s: 1000,
+			ms: 1,
+		};
+		const encoded =
+			years * unitMeasures.y + months * unitMeasures.mo + diff.days * day + diff.rest;
+		return humanizeDuration(encoded, Object.assign({}, options, { unitMeasures }));
+	},
+	/**
+	 * Calendar difference between two local dates (from <= to)
+	 * @param {Date} from - Earlier date
+	 * @param {Date} to - Later date
+	 * @returns {{months: number, days: number, rest: number}} Whole months, whole days, remaining ms
+	 */
+	calendarDiff: function (from, to) {
+		const addMonths = (date, count) => {
+			const target = new Date(date);
+			target.setDate(1);
+			target.setMonth(target.getMonth() + count);
+			const daysInMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+			target.setDate(Math.min(date.getDate(), daysInMonth)); // Jan 31 + 1 month = Feb 28/29
+			return target;
+		};
+		const addDays = (date, count) => {
+			const target = new Date(date);
+			target.setDate(target.getDate() + count);
+			return target;
+		};
+		let months =
+			(to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
+		let anchor = addMonths(from, months);
+		if (anchor > to) {
+			months -= 1;
+			anchor = addMonths(from, months);
+		}
+		let days = 0;
+		while (addDays(anchor, days + 1) <= to) {
+			days += 1;
+		}
+		return { months, days, rest: to - addDays(anchor, days) };
 	},
 	ensureHumanizeOptions: function () {
 		if (!this.config.options || typeof this.config.options !== "object") {

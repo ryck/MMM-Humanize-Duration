@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-11
+
+### Fixed
+
+- Years, months and days are now counted on the calendar, like a birthday, instead of HumanizeDuration's average month length (30.44 days). For example, 15 Oct 1979 → 11 Dec 2026 shows "47 years, 1 month, 26 days" instead of "… 28 days".
+- With `round: true` the last unit is no longer rounded up from its halfway point: it shows whole units only (e.g. "10 days" until the 11th day is complete).
+
 ## [1.2.1] - 2026-12-11
 
 ### Added
@@ -31,5 +38,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Show the configured date next to the header; smaller, right-aligned duration text.
 
+[1.3.0]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ryck/MMM-Humanize-Duration/compare/e2aaefc...v1.2.1
 [1.2.0]: https://github.com/ryck/MMM-Humanize-Duration/commit/e2aaefc
