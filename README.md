@@ -1,6 +1,6 @@
 # MMM-Humanize-Duration
 
-This a module for the [MagicMirror](https://github.com/MichMich/MagicMirror).
+This is a module for [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror).
 
 This module converts an interval into human readable units.
 
@@ -19,7 +19,18 @@ Underneath, it's just a simple wrapper around [HumanizeDuration.js](https://gith
 ## Installation
 
 ```bash
-git clone https://github.com/ryck/MMM-Humanize-Duration.git && cd MMM-Humanize-Duration && npm install && cd ..
+cd ~/MagicMirror/modules
+git clone https://github.com/ryck/MMM-Humanize-Duration
+cd MMM-Humanize-Duration
+npm ci --omit=dev
+```
+
+## Update
+
+```bash
+cd ~/MagicMirror/modules/MMM-Humanize-Duration
+git pull
+npm ci --omit=dev
 ```
 
 ## Config
@@ -28,17 +39,16 @@ The entry in `config.js` can include the following options:
 
 | Option             | Description                                                                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `date`             | A date to track.<br><br>**Type:** `string`                                                                                                                                                                                                      |
-| `options`          | [HumanizeDuration.js](https://github.com/EvanHahn/HumanizeDuration.js#options) options.<br><br>**Type:** `object`<br>**Default:** `{ round: true, units: ["y", "mo", "w", "d"], largest: 3, language: config.language }`                        |
-| `updateInterval`   | How often the arrival information is updated.<br><br>**Type:** `integer`<br>**Default:** `1 min`                                                                                                                                                |
-| `initialLoadDelay` | The initial delay before loading. If you have multiple modules that use the same API key, you might want to delay one of the requests. (Milliseconds) <br><br>**Type:** `integer`<br>**Possible values:** `1000` - `5000` <br> **Default:** `0` |
-| `animationSpeed`   | Speed of the update animation. (Milliseconds) <br><br>**Type:** `integer`<br>**Possible values:**`0` - `5000` <br> **Default:** `500` (2 seconds)                                                                                               |
+| `date`             | A date to track, e.g. `"2018-11-01 07:51"` or `"2018-11-01"` (local time).<br><br>**Type:** `string`                                                                                                                                                                                                      |
+| `options`          | [HumanizeDuration.js](https://github.com/EvanHahn/HumanizeDuration.js#options) options.<br><br>**Type:** `object`<br>**Default:** `{ round: true, units: ["y", "mo", "w", "d"], largest: 3, language: config.language }`. Languages HumanizeDuration doesn't know (e.g. `en-GB`) fall back to the base language, then English.                        |
+| `updateInterval`   | How often the duration is refreshed (milliseconds).<br><br>**Type:** `integer`<br>**Default:** `60 * 1000` (1 minute)                                                                                                                                                |
+| `animationSpeed`   | Speed of the update animation. (Milliseconds) <br><br>**Type:** `integer`<br>**Possible values:** `0` - `5000` <br> **Default:** `500` (half a second)                                                                                               |
 | `debug`            | Show debug information. <br><br> **Possible values:** `true` or `false` <br> **Default:** `false`                                                                                                                                               |
 | `showDate`         | Display the configured `date` as a secondary line above the humanized duration. <br><br>**Type:** `boolean` <br> **Default:** `false`                                                                                                           |
 
 Here is an example of an entry in `config.js`
 
-```
+```js
 {
 	module: 'MMM-Humanize-Duration',
 	position: 'bottom_left',
@@ -52,7 +62,6 @@ Here is an example of an entry in `config.js`
 		},
 		updateInterval: 1 * 1 * 1000,
 		animationSpeed: 250,
-		initialLoadDelay: 0,
 		showDate: true,
 		debug: false
 	}
@@ -61,9 +70,9 @@ Here is an example of an entry in `config.js`
 
 ## Dependencies
 
-- [HumanizeDuration.js](https://github.com/EvanHahn/HumanizeDuration.js) (installed via `npm install`)
+- [HumanizeDuration.js](https://github.com/EvanHahn/HumanizeDuration.js) (installed via `npm ci`)
 
 ## Thanks To...
 
-- [Evan Hahn](https://github.com/EvanHahn/) for the fastastic HumanizeDuration.js library
-- [Michael Teeuw](https://github.com/MichMich) for the [MagicMirror2](https://github.com/MichMich/MagicMirror/) framework that made this module possible.
+- [Evan Hahn](https://github.com/EvanHahn/) for the fantastic HumanizeDuration.js library
+- [Michael Teeuw](https://github.com/MichMich) for the [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror/) framework that made this module possible.

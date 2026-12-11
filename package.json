@@ -1,13 +1,14 @@
 {
 	"name": "mmm-humanize-duration",
-	"version": "1.2.0",
-	"description": "MagicMirror 2 module to convert an interval into human readable units.",
+	"version": "1.2.1",
+	"description": "MagicMirror² module to convert an interval into human readable units.",
+	"type": "commonjs",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/ryck/MMM-Humanize-Duration"
 	},
 	"keywords": [
-		"magic mirror",
+		"magicmirror",
 		"smart mirror",
 		"human",
 		"duration",
@@ -16,15 +17,21 @@
 		"module"
 	],
 	"author": "Ricardo Gonzalez",
-	"contributors": [
-		"https://github.com/ryck/MMM-Humanize-Duration/graphs/contributors"
-	],
 	"license": "MIT",
 	"bugs": {
 		"url": "https://github.com/ryck/MMM-Humanize-Duration/issues"
 	},
 	"homepage": "https://github.com/ryck/MMM-Humanize-Duration#readme",
+	"scripts": {
+		"lint": "eslint",
+		"lint:fix": "eslint --fix"
+	},
 	"dependencies": {
-		"humanize-duration": "^3.33.1"
+		"humanize-duration": "^3.36.1"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.17.0",
+		"globals": "^17.15.0"
 	}
 }
