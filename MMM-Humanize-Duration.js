@@ -142,6 +142,11 @@ Module.register("MMM-Humanize-Duration", {
 		// setFullYear keeps years 0–99 as-is (new Date(y, …) would map them to 1900–1999).
 		const at = (date, year, month, dayOfMonth) => {
 			const target = new Date(date);
+			// Re-setting the same day would re-resolve the clock time and, inside a repeated
+			// fall-back hour, jump to its first occurrence: keep the instant as-is instead
+			if (year === date.getFullYear() && month === date.getMonth() && dayOfMonth === date.getDate()) {
+				return target;
+			}
 			target.setFullYear(year, month, dayOfMonth);
 			return target;
 		};

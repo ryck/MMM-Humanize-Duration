@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.3] - 2026-12-12
+
+### Fixed
+
+- Inside a repeated fall-back hour (e.g. New York, second 01:30 on 1 Nov 2026), the start time could jump to the hour's first occurrence, adding an hour to the remainder.
+
 ## [1.3.2] - 2026-12-12
 
 ### Fixed
@@ -53,6 +59,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Show the configured date next to the header; smaller, right-aligned duration text.
 
+[1.3.3]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.2.1...v1.3.0
