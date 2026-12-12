@@ -137,19 +137,20 @@ Module.register("MMM-Humanize-Duration", {
 	 * @returns {{months: number, days: number, rest: number}} Whole months, whole days, remaining ms
 	 */
 	calendarDiff: function (from, to) {
-		// Build the target date in one step (no detour via the 1st, which can fall in a DST gap)
-		const at = (date, year, month, day) =>
-			new Date(year, month, day, date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
+		const day = 24 * 60 * 60 * 1000;
+		// Build the target date in one step (no detour via the 1st, which can fall in a DST gap).
+		// setFullYear keeps years 0–99 as-is (new Date(y, …) would map them to 1900–1999).
+		const at = (date, year, month, dayOfMonth) => {
+			const target = new Date(date);
+			target.setFullYear(year, month, dayOfMonth);
+			return target;
+		};
 		const addMonths = (date, count) => {
 			const month = date.getMonth() + count;
-			const daysInMonth = new Date(date.getFullYear(), month + 1, 0).getDate();
 			// Jan 31 + 1 month = Feb 28/29
-			return at(date, date.getFullYear(), month, Math.min(date.getDate(), daysInMonth));
+			return at(date, date.getFullYear(), month, Math.min(date.getDate(), this.daysInMonth(date.getFullYear(), month)));
 		};
 		const addDays = (date, count) => at(date, date.getFullYear(), date.getMonth(), date.getDate() + count);
-		// Time of day in ms: the remainder is measured on the clock, so a 25-hour DST day can't add a day
-		const clock = (date) =>
-			((date.getHours() * 60 + date.getMinutes()) * 60 + date.getSeconds()) * 1000 + date.getMilliseconds();
 		let months =
 			(to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
 		let anchor = addMonths(from, months);
@@ -161,54 +162,39 @@ Module.register("MMM-Humanize-Duration", {
 		while (addDays(anchor, days + 1) <= to) {
 			days += 1;
 		}
-		let rest = clock(to) - clock(addDays(anchor, days));
-		if (rest < 0) {
-			rest += 24 * 60 * 60 * 1000;
-		}
+		// Real elapsed time since the last whole day (correct across DST changes), capped below
+		// 24 h so that a 25-hour day can't carry into an extra calendar day
+		const rest = Math.min(to - addDays(anchor, days), day - 1);
 		return { months, days, rest };
 	},
-	ensureHumanizeOptions: function () {
-		if (!this.config.options || typeof this.config.options !== "object") {
-			this.config.options = Object.assign({}, this.defaults.options);
-		} else {
-			this.config.options = Object.assign(
-				{},
-				this.defaults.options,
-				this.config.options,
-			);
-		}
-		if (!this.config.options.language) {
-			const fallbackLanguage =
-				typeof config !== "undefined" && config.language
-					? config.language
-					: "en";
-			this.config.options.language = fallbackLanguage;
-		}
-		if (!this.config.options.fallbacks) {
-			// HumanizeDuration throws for unknown codes (e.g. "pt-br", "en-GB"):
-			// try "pt_BR", then "pt", then English
-			const [base, region] = String(this.config.options.language).split(/[-_]/);
-			this.config.options.fallbacks = [
-				region ? `${base}_${region.toUpperCase()}` : base,
-				base,
-				"en",
-			];
-		}
-	},
 	/**
-	 * Parse the configured date. ISO dates without a time ("2018-11-01") are read
-	 * as local midnight, like moment did (plain Date would read them as UTC).
-	 * @param {string} value - Configured date
-	 * @returns {Date} Parsed date (invalid Date if unparseable)
+	 * Number of days in a month, also for years 0–99
+	 * @param {number} year - Full year
+	 * @param {number} monthIndex - 0-based month (may overflow into the next year)
+	 * @returns {number} Days in that month
 	 */
+	daysInMonth: function (year, monthIndex) {
+		const date = new Date(2000, 0, 1);
+		date.setFullYear(year, monthIndex + 1, 0);
+		return date.getDate();
+	},
 	parseDate: function (value) {
 		const text = String(value).trim();
 		// Date silently rolls impossible dates over (2025-02-29 → March 1): reject them like moment did
 		const parts = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(text);
 		if (parts) {
 			const [year, month, day, hours, minutes, seconds] = parts.slice(1).map((part) => Number(part ?? 0));
-			const daysInMonth = new Date(year, month, 0).getDate();
-			if (month < 1 || month > 12 || day < 1 || day > daysInMonth || hours > 23 || minutes > 59 || seconds > 59) {
+			// "24:00" is ISO for the end of the day (= next midnight)
+			const endOfDay = hours === 24 && minutes === 0 && seconds === 0;
+			if (
+				month < 1 ||
+				month > 12 ||
+				day < 1 ||
+				day > this.daysInMonth(year, month - 1) ||
+				(hours > 23 && !endOfDay) ||
+				minutes > 59 ||
+				seconds > 59
+			) {
 				return new Date(NaN);
 			}
 		}

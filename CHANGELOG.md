@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.2] - 2026-12-12
+
+### Fixed
+
+- Regression in 1.3.1: across a spring-forward DST change the leftover hours were measured on the clock (e.g. Sydney, 30 Sep 02:30 → 1 Oct 03:00 gave 0.5 h instead of 23.5 h). The remainder is real elapsed time again, capped below 24 h so a 25-hour day still can't add an extra day.
+- Dates in years 0–99 (e.g. `0099-01-01`, `0000-02-29`) were miscounted or rejected.
+- ISO end-of-day times (`2025-04-30T24:00`) are accepted again.
+
 ## [1.3.1] - 2026-12-11
 
 ### Fixed
@@ -45,6 +53,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Show the configured date next to the header; smaller, right-aligned duration text.
 
+[1.3.2]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ryck/MMM-Humanize-Duration/compare/e2aaefc...v1.2.1
