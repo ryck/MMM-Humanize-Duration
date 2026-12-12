@@ -137,19 +137,19 @@ Module.register("MMM-Humanize-Duration", {
 	 * @returns {{months: number, days: number, rest: number}} Whole months, whole days, remaining ms
 	 */
 	calendarDiff: function (from, to) {
+		// Build the target date in one step (no detour via the 1st, which can fall in a DST gap)
+		const at = (date, year, month, day) =>
+			new Date(year, month, day, date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
 		const addMonths = (date, count) => {
-			const target = new Date(date);
-			target.setDate(1);
-			target.setMonth(target.getMonth() + count);
-			const daysInMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-			target.setDate(Math.min(date.getDate(), daysInMonth)); // Jan 31 + 1 month = Feb 28/29
-			return target;
+			const month = date.getMonth() + count;
+			const daysInMonth = new Date(date.getFullYear(), month + 1, 0).getDate();
+			// Jan 31 + 1 month = Feb 28/29
+			return at(date, date.getFullYear(), month, Math.min(date.getDate(), daysInMonth));
 		};
-		const addDays = (date, count) => {
-			const target = new Date(date);
-			target.setDate(target.getDate() + count);
-			return target;
-		};
+		const addDays = (date, count) => at(date, date.getFullYear(), date.getMonth(), date.getDate() + count);
+		// Time of day in ms: the remainder is measured on the clock, so a 25-hour DST day can't add a day
+		const clock = (date) =>
+			((date.getHours() * 60 + date.getMinutes()) * 60 + date.getSeconds()) * 1000 + date.getMilliseconds();
 		let months =
 			(to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
 		let anchor = addMonths(from, months);
@@ -161,7 +161,11 @@ Module.register("MMM-Humanize-Duration", {
 		while (addDays(anchor, days + 1) <= to) {
 			days += 1;
 		}
-		return { months, days, rest: to - addDays(anchor, days) };
+		let rest = clock(to) - clock(addDays(anchor, days));
+		if (rest < 0) {
+			rest += 24 * 60 * 60 * 1000;
+		}
+		return { months, days, rest };
 	},
 	ensureHumanizeOptions: function () {
 		if (!this.config.options || typeof this.config.options !== "object") {
@@ -199,6 +203,15 @@ Module.register("MMM-Humanize-Duration", {
 	 */
 	parseDate: function (value) {
 		const text = String(value).trim();
+		// Date silently rolls impossible dates over (2025-02-29 → March 1): reject them like moment did
+		const parts = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(text);
+		if (parts) {
+			const [year, month, day, hours, minutes, seconds] = parts.slice(1).map((part) => Number(part ?? 0));
+			const daysInMonth = new Date(year, month, 0).getDate();
+			if (month < 1 || month > 12 || day < 1 || day > daysInMonth || hours > 23 || minutes > 59 || seconds > 59) {
+				return new Date(NaN);
+			}
+		}
 		if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
 			return new Date(`${text}T00:00`);
 		}

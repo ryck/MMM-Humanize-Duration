@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.1] - 2026-12-11
+
+### Fixed
+
+- Impossible dates (e.g. `2025-02-29`, `2025-04-31 07:51`) were silently rolled over to the next month instead of showing "Invalid date configured.".
+- Daylight-saving edge cases in calendar counting: a 25-hour day could add an extra day, and a month boundary inside a DST gap could drop a month.
+
 ## [1.3.0] - 2026-12-11
 
 ### Fixed
@@ -38,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Show the configured date next to the header; smaller, right-aligned duration text.
 
+[1.3.1]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ryck/MMM-Humanize-Duration/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ryck/MMM-Humanize-Duration/compare/e2aaefc...v1.2.1
 [1.2.0]: https://github.com/ryck/MMM-Humanize-Duration/commit/e2aaefc
