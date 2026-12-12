@@ -178,6 +178,34 @@ Module.register("MMM-Humanize-Duration", {
 		date.setFullYear(year, monthIndex + 1, 0);
 		return date.getDate();
 	},
+	ensureHumanizeOptions: function () {
+		if (!this.config.options || typeof this.config.options !== "object") {
+			this.config.options = Object.assign({}, this.defaults.options);
+		} else {
+			this.config.options = Object.assign(
+				{},
+				this.defaults.options,
+				this.config.options,
+			);
+		}
+		if (!this.config.options.language) {
+			const fallbackLanguage =
+				typeof config !== "undefined" && config.language
+					? config.language
+					: "en";
+			this.config.options.language = fallbackLanguage;
+		}
+		if (!this.config.options.fallbacks) {
+			// HumanizeDuration throws for unknown codes (e.g. "pt-br", "en-GB"):
+			// try "pt_BR", then "pt", then English
+			const [base, region] = String(this.config.options.language).split(/[-_]/);
+			this.config.options.fallbacks = [
+				region ? `${base}_${region.toUpperCase()}` : base,
+				base,
+				"en",
+			];
+		}
+	},
 	parseDate: function (value) {
 		const text = String(value).trim();
 		// Date silently rolls impossible dates over (2025-02-29 → March 1): reject them like moment did
